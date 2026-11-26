@@ -124,8 +124,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
               <div className="mt-8 border-t border-line pt-4 text-[12.5px] text-ink-soft">
                 © NISR 2026 Big Data Hackathon · IMBERE DATA · ISHIMWE KEZA Grace and Isaac
-                MUSHIMIYIMANA. Built with AI assistance; data transcription, formulas and
-                assumptions reviewed by the team.
+                MUSHIMIYIMANA.
               </div>
             </div>
           </footer>
