@@ -70,7 +70,11 @@ def candidates() -> dict[str, Pipeline]:
     pre = _preprocessor
     return {
         "logistic": Pipeline(
-            [("pre", pre()), ("scale", StandardScaler()), ("clf", LogisticRegression(max_iter=2000, C=0.5))]
+            [
+                ("pre", pre()),
+                ("scale", StandardScaler()),
+                ("clf", LogisticRegression(max_iter=2000, **datastore.LOGIT_PENALTY)),
+            ]
         ),
         "random_forest": Pipeline(
             [

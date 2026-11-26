@@ -10,6 +10,7 @@ import json
 import os
 import pickle
 import threading
+from inspect import signature
 from pathlib import Path
 
 import numpy as np
@@ -42,6 +43,12 @@ CACHE_PATH: Path | None = Path(_CACHE_ENV) if _CACHE_ENV else None
 # Bump when the state dict gains a key the API reads, so an older frozen payload is refitted
 # instead of failing with a KeyError on the new field.
 _CACHE_SCHEMA = 3
+
+# scikit-learn 1.10 deprecates LogisticRegression(C=...) in favour of alpha=1/C. Pass whichever
+# the installed release accepts so the fit stays identical on old and new versions.
+LOGIT_PENALTY = (
+    {"alpha": 2.0} if "alpha" in signature(LogisticRegression).parameters else {"C": 0.5}
+)
 
 CAT_COLS = ["district", "province", "head_education", "main_income_source"]
 ASSET_COLS = [
@@ -265,7 +272,7 @@ def _fit_model(hh: pd.DataFrame) -> dict:
         [
             ("pre", pre),
             ("scale", StandardScaler(with_mean=False)),
-            ("clf", LogisticRegression(max_iter=2000, C=0.5)),
+            ("clf", LogisticRegression(max_iter=2000, **LOGIT_PENALTY)),
         ]
     )
     logit.fit(X_train, y_train)
