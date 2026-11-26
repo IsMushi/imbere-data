@@ -269,14 +269,14 @@ The demo runs as two services:
 | | Platform | URL |
 |---|---|---|
 | Interface | Vercel | https://imberedata.vercel.app |
-| Analytical API | Render (free tier, `render.yaml` blueprint) | https://imbere-data.onrender.com |
+| Analytical API | Render (Starter instance, `render.yaml` blueprint) | https://imbere-data.onrender.com |
 
 The frontend reads `NEXT_PUBLIC_API_BASE` at **build time**. Set it in Vercel to
 `https://imbere-data.onrender.com` with no trailing slash, and redeploy after any change. Saving
 the variable alone does nothing.
 
-Render's free tier sleeps after ~15 minutes without traffic. The first request after idle
-wakes the service (30–60 s); subsequent requests are immediate.
+The API runs on a paid Starter instance so it does not sleep after idle (the free tier sleeps
+after ~15 minutes without traffic, and the first request after idle takes 30–60 s to wake it).
 
 `.github/workflows/verify-api.yml` runs the API test suite on pushes to `api/` and
 `data/processed/`.
