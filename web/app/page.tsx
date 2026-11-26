@@ -84,9 +84,16 @@ const EXPLORE = [
 type TeamMember = {
   name: string;
   role: string;
-  /** Fallback glyph when no photograph is supplied. */
-  gender: "female" | "male";
-  /** Drop a file in `web/public/images/team/` and set the path here to replace the glyph. */
+  /** One-line contribution shown under the role. */
+  blurb: string;
+  /** Optional contact details, rendered as mailto/tel links when supplied. */
+  email?: string;
+  phone?: string;
+  /**
+   * Drop a square portrait in `web/public/images/team/` and set e.g.
+   * "/images/team/grace.jpg" here to replace the initials avatar. Other ratios are
+   * cropped to the circular avatar.
+   */
   photo?: string;
 };
 
@@ -97,8 +104,21 @@ const TEAM: {
   repo: string;
 } = {
   members: [
-    { name: "ISHIMWE KEZA Grace", role: "Research & analysis", gender: "female" },
-    { name: "Isaac MUSHIMIYIMANA", role: "Design & build", gender: "male" },
+    {
+      name: "ISHIMWE KEZA Grace",
+      role: "Research & analysis",
+      blurb:
+        "Problem framing, NISR and FinScope data transcription, calibration design and verification of every quoted figure.",
+      email: "kezagrace99@gmail.com",
+      phone: "+250 798 679 879",
+    },
+    {
+      name: "Isaac MUSHIMIYIMANA",
+      role: "Design & build",
+      blurb: "Interface, household layer, targeting rules and shock simulator.",
+      email: "mushimiyimanaisaac@gmail.com",
+      phone: "+250 794 488 092",
+    },
   ],
   event: "NISR 2026 Big Data Hackathon",
   track: "Track 2 — Financial Inclusion & Poverty Reduction",
@@ -754,24 +774,44 @@ export default function OverviewPage() {
             </Button>
           </div>
 
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-            {TEAM.members.map((member, i) => (
+          {/* Fixed 300px cards that wrap onto more rows as the team grows (full width
+              below the sm breakpoint where 300px would overflow a phone). */}
+          <ul className="mt-6 flex flex-wrap gap-4">
+            {TEAM.members.map((member) => (
               <li
                 key={member.name}
-                className="flex items-center gap-4 rounded-lg border border-line bg-surface p-5"
+                className="flex w-full flex-col items-center rounded-lg border border-line bg-surface p-5 text-left sm:w-[300px]"
               >
-                <TeamAvatar member={member} />
-                <div className="min-w-0">
-                  <div className="text-[18px] font-semibold leading-tight tracking-[-0.01em] text-ink">
+                <TeamPortrait member={member} />
+                <div className="mt-4 w-full min-w-0">
+                  <div className="text-center text-[17px] font-semibold leading-tight tracking-[-0.01em] text-ink">
                     {member.name}
                   </div>
-                  <div className="mt-1 text-[14.5px] leading-snug text-ink-soft">
-                    {member.role}
+                  <p className="mt-2 text-left text-[13.5px] leading-snug text-ink-soft">
+                    {member.blurb}
+                  </p>
+                  <div className="mt-3 flex flex-col gap-1 border-t border-line pt-3 text-left text-[13.5px] leading-snug">
+                    <div className="text-[14.5px] font-medium leading-snug text-ink">
+                      {member.role}
+                    </div>
+                    {member.email ? (
+                      <a
+                        href={`mailto:${member.email}`}
+                        className="break-all text-primary hover:underline"
+                      >
+                        {member.email}
+                      </a>
+                    ) : null}
+                    {member.phone ? (
+                      <a
+                        href={`tel:${member.phone.replace(/\s+/g, "")}`}
+                        className="tnum text-primary hover:underline"
+                      >
+                        {member.phone}
+                      </a>
+                    ) : null}
                   </div>
                 </div>
-                <span className="tnum ml-auto self-start text-[12.5px] font-semibold text-primary">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
               </li>
             ))}
           </ul>
@@ -792,16 +832,30 @@ export default function OverviewPage() {
   );
 }
 
-/** Portrait when one is supplied, otherwise a quiet gender glyph; the name beside it carries the meaning. */
-function TeamAvatar({ member }: { member: TeamMember }) {
+/** Two-letter initials from the first two words of a name ("ISHIMWE KEZA Grace" → "IK"). */
+function initials(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+/**
+ * A circular avatar. Uses the supplied photograph when present (object-cover crops any
+ * aspect ratio to the circle), otherwise the member's initials. The full name below
+ * carries the meaning, so the avatar itself is decorative.
+ */
+function TeamPortrait({ member }: { member: TeamMember }) {
   if (member.photo) {
     return (
       <Image
         src={member.photo}
         alt=""
-        width={112}
-        height={112}
-        className="h-14 w-14 shrink-0 rounded-full border border-line object-cover"
+        width={96}
+        height={96}
+        className="h-24 w-24 shrink-0 rounded-full border border-line object-cover"
       />
     );
   }
@@ -809,27 +863,9 @@ function TeamAvatar({ member }: { member: TeamMember }) {
   return (
     <span
       aria-hidden
-      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-line bg-primary-soft text-primary-deep"
+      className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border border-line bg-muted text-[26px] font-extrabold tracking-[0.04em] text-ink-soft"
     >
-      <svg
-        className="h-6 w-6"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.6}
-      >
-        {member.gender === "female" ? (
-          <>
-            <circle cx="12" cy="8.5" r="4.5" />
-            <path strokeLinecap="round" d="M12 13v8M9 18h6" />
-          </>
-        ) : (
-          <>
-            <circle cx="10" cy="14" r="4.5" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13.2 10.8 20 4m-5 0h5v5" />
-          </>
-        )}
-      </svg>
+      {initials(member.name)}
     </span>
   );
 }

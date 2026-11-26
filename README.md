@@ -171,16 +171,25 @@ and each needs re-checking against the real microdata before it informs a budget
 
 ## Videos
 
-The demo lives on Google Drive rather than in this repository. It is 60 MB, above GitHub's 50 MB
-recommended file size, and keeping it out means a clone stays small.
+The demo lives on Google Drive rather than in this repository. It is large enough to exceed GitHub's
+50 MB recommended file size, and keeping it out means a clone stays small.
 
-| Video | What it covers | Length | Where it lives |
-|---|---|---|---|
-| Screen-recorded demo | The prototype captured in Chrome: overview, district detail, shock simulator, targeting lab, methodology | 2:27 | **[Watch on Google Drive](https://drive.google.com/file/d/1l716w8K3kTamda-PM7YmNHaNRuOq7_RE/view?usp=sharing)** |
+| Video | What it covers | Where it lives |
+|---|---|---|
+| Screen-recorded demo, 26 November 2026 | The prototype captured in Chrome: overview, district detail, shock simulator, targeting lab, methodology | **[Watch on Google Drive](https://drive.google.com/file/d/1MNmThQxvL6r7V6Xt8zSZRBae4SorQX-A/view?usp=sharing)** |
 
 The demo shows results computed on the calibrated synthetic household rows, the same numbers as
 the table above. They are prototype figures, not Rwanda's, and carry the same
 `Modelled · illustrative` marking as the app.
+
+## Pitch deck
+
+The five-slide pitch deck is committed with the submission:
+
+| Format | File |
+|---|---|
+| PDF | [IMBERE_DATA_PITCH.pdf](https://github.com/IsMushi/imbere-data/blob/main/docs/IMBERE_DATA_PITCH.pdf) |
+| PowerPoint | [IMBERE_DATA_PITCH.pptx](https://github.com/IsMushi/imbere-data/blob/main/docs/IMBERE_DATA_PITCH.pptx) |
 
 ---
 
@@ -269,11 +278,8 @@ the variable alone does nothing.
 Render's free tier sleeps after ~15 minutes without traffic. The first request after idle
 wakes the service (30–60 s); subsequent requests are immediate.
 
-The API also runs on Cloudflare Containers — `deploy/cloudflare/` holds the Dockerfile, Worker and
-`wrangler.jsonc`, deployed by Workers Builds on push. That path needs the Workers Paid plan
-(Containers have no free tier); see `deploy/cloudflare/README.md`. The image freezes the fitted
-model at build time, so its cold start is seconds rather than the fit. `.github/workflows/verify-api.yml`
-runs the typecheck and test suite only.
+`.github/workflows/verify-api.yml` runs the API test suite on pushes to `api/` and
+`data/processed/`.
 
 ---
 
@@ -398,9 +404,8 @@ imbere-data/
 │   ├── build_data.py         # regenerates data/processed/ from data/raw + data/reference
 │   ├── build_snapshot.py     # writes web/public/api/*.json (--check detects drift)
 │   ├── evaluate_model.py     # five-fold evaluation, fairness audit, degradation sweep
-│   ├── freeze_model.py       # fits the model into a pickle at image build time
+│   ├── freeze_model.py       # fits the model into a pickle for a fast cold start
 │   └── import_eicv7.py       # swaps real EICV7 microdata in, contract-checked
-├── deploy/cloudflare/        # optional Cloudflare Containers deployment for the API
 ├── run.ps1 / run.cmd         # one-command local startup (API + UI)
 └── render.yaml               # Render Blueprint for the API
 ```
@@ -453,6 +458,13 @@ Problem framing, dataset selection, transcription from the NISR and FinScope sou
 calibration design, the targeting rules, the shock model and verification of every quoted figure
 are the team's own work. AI assistance is disclosed in the submission document that accompanies
 the entry.
+
+### Student verification
+
+The competition requires proof of student status. The cards for both team members are published
+with the submission:
+
+[Student cards - ISHIMWE KEZA Grace and Isaac MUSHIMIYIMANA (PDF, 2 pages)](https://github.com/IsMushi/imbere-data/blob/main/docs/student-cards.pdf)
 
 ## Licence and attribution
 

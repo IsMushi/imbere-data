@@ -19,7 +19,6 @@ two people, so there is no formal SLA or bug bounty.
 ## In scope
 
 - The API (`api/`) and the interface (`web/`).
-- The deployed Worker/Container configuration (`deploy/cloudflare/`).
 - Committed data under `data/`, including anything that should not be public.
 
 ## Out of scope

@@ -4,9 +4,8 @@ Run it inside the deployment image, never on a developer machine:
 
     IMBERE_MODEL_CACHE=/app/model/state.pkl python scripts/freeze_model.py
 
-`deploy/cloudflare/Dockerfile` does exactly that during `docker build`, so the payload is
-produced by the interpreter and numpy/pandas/scikit-learn versions that will unpickle it —
-`datastore._read_cache` rejects a payload built by anything else and refits.
+Run it with the interpreter and numpy/pandas/scikit-learn versions that will unpickle the
+payload — `datastore._read_cache` rejects a payload built by anything else and refits.
 
 Why this exists: a cold container that fits the model on boot spends 20 s of CPU on it here
 (measured on a full core) and considerably longer on a fractional one. The interface gives a

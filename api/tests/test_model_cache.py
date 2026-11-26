@@ -1,6 +1,6 @@
-"""The frozen-model path that the Cloudflare container image depends on.
+"""The frozen-model path that a prebuilt pickle depends on.
 
-deploy/cloudflare/Dockerfile bakes a pickle at build time so a cold start loads the engine
+scripts/freeze_model.py bakes a pickle ahead of time so a cold start loads the engine
 instead of fitting it: the fit is ~20 s of CPU on a full core, which is past the 60 s POST
 budget the interface allows once a container only gets a fraction of one (web/lib/api.ts).
 

@@ -34,9 +34,9 @@ ROOT = Path(__file__).resolve().parents[2]
 PROC = ROOT / "data" / "processed"
 REF = ROOT / "data" / "reference"
 
-# A frozen copy of the fitted engine, written at image build time by
-# deploy/cloudflare/Dockerfile via scripts/freeze_model.py. Unset in normal development, so the
-# behaviour there is unchanged: fit on first access. See `freeze()` and `_read_cache()`.
+# A frozen copy of the fitted engine, written by scripts/freeze_model.py. Unset in normal
+# development, so the behaviour there is unchanged: fit on first access. See `freeze()` and
+# `_read_cache()`.
 _CACHE_ENV = os.environ.get("IMBERE_MODEL_CACHE", "").strip()
 CACHE_PATH: Path | None = Path(_CACHE_ENV) if _CACHE_ENV else None
 # Bump when the state dict gains a key the API reads, so an older frozen payload is refitted
@@ -98,9 +98,8 @@ def _load() -> dict:
         if _ready:
             return _state
 
-        # A frozen payload short-circuits the fit. deploy/cloudflare/Dockerfile writes one at
-        # build time, because a container that fits on boot takes longer than the interface is
-        # willing to wait (docs/DEPLOY.md §4).
+        # A frozen payload short-circuits the fit. A host that fits on boot can take longer
+        # than the interface is willing to wait, so scripts/freeze_model.py can precompute it.
         built = _read_cache()
         if built is None:
             built = _build_state()
@@ -181,8 +180,8 @@ def _read_cache() -> dict | None:
 def freeze(path: Path) -> Path:
     """Fit from scratch and write the result to `path`.
 
-    Called by scripts/freeze_model.py inside the deployment image, so the payload is produced by
-    the exact interpreter and library versions that will unpickle it. Always refits rather than
+    Called by scripts/freeze_model.py, so the payload is produced by the exact interpreter and
+    library versions that will unpickle it. Always refits rather than
     reusing an in-memory state, so a stale cache can never be re-stamped with current versions.
     """
     payload = {"schema": _CACHE_SCHEMA, "versions": _versions(), "state": _build_state()}
