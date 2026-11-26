@@ -62,6 +62,8 @@ scripts/*
 !scripts/warm_demo.py
 # freeze_model.py writes the optional model pickle described in .env.example.
 !scripts/freeze_model.py
+# make_share_qr.py regenerates the committed QR on the /share page.
+!scripts/make_share_qr.py
 docs/*
 !docs/METHODOLOGY.md
 !docs/SUBMISSION.md

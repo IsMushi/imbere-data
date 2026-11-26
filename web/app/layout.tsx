@@ -102,6 +102,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         Sources
                       </Link>
                     </li>
+                    <li>
+                      <Link href="/share" className="text-ink-soft transition-colors hover:text-primary-deep">
+                        Share
+                      </Link>
+                    </li>
                   </ul>
                 </div>
                 <div>
